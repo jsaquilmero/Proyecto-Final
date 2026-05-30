@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto Final</title>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        .portada {
+            height: 50vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #3f2d0b, #4f396d);
+            color: #ffffff;
+            text-align: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .portada h1 { font-size: 2.8rem; margin: 0 0 10px 0; }
+        .portada p { font-size: 1.2rem; margin: 0; color: #cbd5e1; max-width: 600px; }
+
+        .contenedor-menu-visual {
+            width: 100%;
+            height: 50vh;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            overflow: hidden;
+            background-color: #000000;
+        }
+
+        .tarjeta-enlace {
+            text-decoration: none;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.4s ease;
+        }
+
+        .tarjeta-enlace img {
+            width: 100%; height: 100%; object-fit: cover; position: absolute;
+            top: 0; left: 0; transition: transform 0.5s ease, filter 0.5s ease;
+            filter: brightness(0.6);
+        }
+
+        .info-tarjeta { position: relative; z-index: 2; text-align: center; padding: 20px; }
+        .info-tarjeta h3 { margin: 0; color: #ffffff; font-size: 1.8rem; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
+
+        .contenedor-menu-visual:hover .tarjeta-enlace { opacity: 0.5; }
+        .contenedor-menu-visual .tarjeta-enlace:hover { opacity: 1; transform: scale(1.02); z-index: 5; }
+        .tarjeta-enlace:hover img { transform: scale(1.1); filter: brightness(0.9); }
+
+        header {
+            position: -webkit-sticky;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        header nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .dropdown {
+            position: relative;
+            padding: 15px 0;
+        }
+
+        .menu-trigger {
+            display: none;
+        }
+
+        .btn-modulo {
+            color: #64748b;
+            margin: 0 10px;
+            font-weight: bold;
+            font-size: 1rem;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            display: block;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn-modulo:hover {
+            color: #0c2057;
+            background-color: #f0f9ff;
+        }
+
+        .indice-desplegable {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background-color: #ffffff;
+            min-width: 240px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            padding: 0;
+            border: 1px solid #e2e8f0;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: max-height 0.4s ease-in-out, opacity 0.3s ease, padding 0.3s ease;
+        }
+
+        .menu-trigger:checked + .btn-modulo + .indice-desplegable {
+            max-height: 300px;
+            padding: 10px 0;
+            opacity: 1;
+        }
+
+        .menu-trigger:checked + .btn-modulo {
+            background-color: #0e1e69;
+            color: #ffffff;
+        }
+
+        .indice-desplegable a {
+            display: block;
+            padding: 8px 20px;
+            color: #334155;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background-color 0.2s, color 0.2s;
+            text-align: left;
+        }
+
+        .indice-desplegable a:hover {
+            background-color: #f1f5f9;
+            color: #0284c7;
+        }
+
+        .indice-desplegable a.subtema {
+            padding-left: 35px;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .modulo {
+            min-height: 100vh;
+            padding: 100px 20px 60px 20px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .contenedor-columnas {
+            max-width: 1200px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        #modulo1 { background-color: #ffffff; }
+        #modulo2 { background-color: #f1f5f9; }
+        #modulo3 { background-color: #e2e8f0; }
+
+        .columna-contenido {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border-top: 4px solid #131266;
+        }
+
+        .columna-paralela {
+            background-color: #f8fafc;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 2px dashed #cbd5e1;
+            position: -webkit-sticky;
+            position: sticky;
+            top: 90px;
+        }
+
+        h2 { font-size: 2.5rem; margin-top: 0; color: #1e293b; }
+        h4 { font-size: 1.5rem; color: #2a3a66; margin: 25px 0 5px 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px;}
+        p { line-height: 2; color: #334155; margin-top: 5px; }
+
+        .imagen-computadora, .imagen-software, .imagen-hardware, .imagen-cpu, .imagen-almacenamiento, .imagen-ram, .imagen-redes, .imagen-tecnologias, .imagen-navegador, .imagen-html {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            display: block;
+            margin: 20px auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .infografia-paralela {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            margin-top: 15px;
+        }
+
+        .tabla-sistemas {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+        .tabla-sistemas th, .tabla-sistemas td {
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            text-align: left;
+        }
+        .tabla-sistemas th {
+            background-color: #131266;
+            color: white;
+        }
+
+        textarea {
+            width: 100%; height: 180px; padding: 12px; border-radius: 6px;
+            border: 1px solid #cbd5e1; font-family: inherit; resize: vertical;
+            box-sizing: border-box; margin-bottom: 15px;
+        }
+        textarea:focus { outline: none; border-color: #131266; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2); }
+
+        @media (max-width: 850px) {
+            .portada { height: auto; padding: 40px 20px; }
+            .contenedor-menu-visual { grid-template-columns: 1fr; height: auto; }
+            .tarjeta-enlace { height: 150px; }
+            header nav { flex-direction: column; padding: 10px 0; }
+            .dropdown { padding: 5px 0; }
+            .indice-desplegable { position: static; transform: none; width: 100%; box-shadow: none; border: none; }
+            .contenedor-columnas { grid-template-columns: 1fr; }
+            .columna-paralela { position: static; }
+            .modulo { padding: 40px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="portada">
+        <h1><b>Proyecto final</b></h1>
+        <p><b>Introducción a los Sistemas de Cómputo.</b></p>
+        <p>Javier Andres Saquilmer Ordoñez</p>
+        <p>Walter Isaac Guzmán Sical</p>
+        <p>Página web con los temas temas vistos en el curso de Introducción a los Sistemas de Computo</p>
+    </div>
+
+    <nav class="contenedor-menu-visual">
+        <a href="#modulo1" class="tarjeta-enlace">
+            <img src="https://images.unsplash.com/photo-1571846052945-f70f6b2542d3?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aGlzdG9yaWElMjBkZSUyMGxhJTIwY29tcHV0YWRvcmF8ZW58MHx8MHx8fDA%3D">
+            <div class="info-tarjeta"><h3>Módulo 1</h3></div>
+        </a>
+        <a href="#modulo2" class="tarjeta-enlace">
+            <img src="https://media.istockphoto.com/id/2195012879/es/foto/infraestructura-de-red-de-sala-de-servidores-centro-de-datos-rack-de-servidores-cables-de-red.jpg?s=612x612&w=0&k=20&c=LCO6V65kUpFheP5xt0raFCoOlpPXr1cwaiEH4yuvw1A=">
+            <div class="info-tarjeta"><h3>Módulo 2</h3></div>
+        </a>
+        <a href="#modulo3" class="tarjeta-enlace">
+            <img src="https://ampli.online/images/cabeceras/pagina-web-html.jpg">
+            <div class="info-tarjeta"><h3>Módulo 3</h3></div>
+        </a>
+    </nav>
+
+    <header>
+        <nav>
+            <div class="dropdown">
+                <input type="checkbox" id="drop-m1" class="menu-trigger">
+                <label for="drop-m1" class="btn-modulo">Módulo 1 ▼</label>
+                <div class="indice-desplegable">
+                    <a href="#modulo1">Inicio del Módulo</a>
+                    <a href="#m1-tema1" class="subtema">→ Hardware y Software</a>
+                    <a href="#m1-tema2" class="subtema">→ Clasificación de las computadoras</a>
+                    <a href="#m1-tema3" class="subtema">→ La unidad Central de Proceso</a>
+                </div>
+            </div>
+
+            <div class="dropdown">
+                <input type="checkbox" id="drop-m2" class="menu-trigger">
+                <label for="drop-m2" class="btn-modulo">Módulo 2 ▼</label>
+                <div class="indice-desplegable">
+                    <a href="#modulo2">Inicio del Módulo</a>
+                    <a href="#m2-tema1" class="subtema">→ Introducción a Redes</a>
+                    <a href="#m2-tema2" class="subtema">→ Sistemas Numéricos</a>
+                </div>
+            </div>
+
+            <div class="dropdown">
+                <input type="checkbox" id="drop-m3" class="menu-trigger">
+                <label for="drop-m3" class="btn-modulo">Módulo 3 ▼</label>
+                <div class="indice-desplegable">
+                    <a href="#modulo3">Inicio del Módulo</a>
+                    <a href="#m3-tema1" class="subtema">→ Componentes de Red</a>
+                    <a href="#m3-tema2" class="subtema">→ Topologías</a>
+                    <a href="#m3-tema3" class="subtema">→ Direcciones IP</a>
+                    <a href="#m3-tema4" class="subtema">→ Configuración</a>
+                    <a href="#m3-tema5" class="subtema">→ Conclusiones</a>
+                    <a href="#m3-tema6" class="subtema">→ Glosario</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div id="modulo1" class="modulo">
+            <div class="contenedor-columnas">
+                <div class="columna-contenido">
+                    <h2>Módulo 1</h2>
+                    <h1 style="font-size:22px;">Resumen de la información vista en clase durante el primer módulo</h1>
+                    <p style="font-size: 30px;"><b>Hardware y Software.</b></p>                  
+                    
+                    <h4 id="m1-tema1">Surgimiento de la computadora personal</h4>
+                    <p><b>1975: Altair 8800</b></p>
+                    <p>Considerado la primera computadora personal accesible, revolucionó el concepto de computación doméstica</p>
+                    <p><b>1981: IBM PC</b></p>
+                    <p>Transformó el mercado con arquitectura abierta y amplia adopción empresarial</p>
+                    
+                    <img class="imagen-computadora" src="https://blog.pagina.mx/wp-content/uploads/2025/09/Computadora-de-escritorio-Historia-y-evolucion.png" alt="Computadora de escritorio Historia y evolución">
+                    
+                    <p><b>Democratización</b></p>
+                    <p>Acceso universal a la informática, transformando la vida cotidiana y empresarial</p>                 
+                    
+                    <h4 id="m1-tema2">Clasificación de las computadoras</h4>
+                    <p><b>Según tamaño y potencia</b></p>
+                    <ul>
+                        <li>Supercomputadoras</li>
+                        <li>Mainframes</li>
+                        <li>Minicomputadora</li>
+                        <li>Computadoras personal</li>
+                    </ul>
+                    <p><b>Según propósito</b></p>
+                    <ul>
+                        <li>De propósito general: PC, laptops</li>
+                        <li>De propósito específico: servidores, sistemas embebidos</li>
+                    </ul>
+                    <p><b>Según Arquitectura</b></p>
+                    <ul>
+                        <li>Monousuario vs multiusuario</li>
+                        <li>Centralizadas vs distribuida</li>
+                    </ul>
+                    
+                    <h4 id="m1-tema3">¿Qué es software?</h4>
+                    <p>El software es el conjunto de instrucciones que controlan el hardware y realizan tareas específicas. Sin software, el hardware es simplemente una colección de componentes inertes.</p>
+                    
+                    <h4>Firmware</h4>
+                    <p>Software embebido en hardware que controla dispositivos específicos</p>
+                    
+                    <h4>Middleware</h4>
+                    <p>Software intermediario que facilita la comunicación entre aplicaciones</p>
+                    
+                    <img class="imagen-software" src="https://s1.significados.com/foto/software-og.jpg?class=ogImageRectangle" alt="Ejemplo de Software">
+                    
+                    <h4>¿Qué es hardware?</h4>
+                    <p>El hardware es el conjunto de componentes físicos y tangibles de un sistema informático o dispositivo electrónico. En términos sencillos, es todo lo que puedes ver y tocar: circuitos, cables, piezas mecánicas y los propios aparatos.</p>
+                    
+                    <img class="imagen-hardware" src="https://s1.significados.com/foto/hardware-og.jpg?class=ogImageRectangle" alt="Ejemplo de Hardware">
+                    
+                    <h4>La Unidad Central de Proceso</h4> 
+                    <p>Conocido como el cerebro o procesador central de la computadora, se encarga de organizar, coordinar y ejecutar las operaciones aritméticas y lógicas de los datos</p>
+                    <ul>
+                        <li><b>Estructura Interna:</b> Está compuesto por tres partes esenciales: la Unidad Aritmético-Lógica (ALU), la Unidad de Control (UC) y los Registros de propósito general.</li>
+                        <li><b>Microprocesadores:</b> En las microcomputadoras (donde el CPU está constituido por un pequeño circuito integrado), estas tres partes se encuentran integradas en un mismo componente llamado microprocesador.</li>
+                    </ul>
+
+                    <img class="imagen-cpu" src="https://i.blogs.es/297491/cpu/650_1200.jpg" alt="Ejemplo de CPU">               
+                 
+                    <h4>Unidades de Memoria y Almacenamiento</h4>
+                    <p>Son los componentes encargados de almacenar de forma interna los programas y los datos. Se dividen principalmente en dos categorías:</p>
+                
+                    <img class="imagen-almacenamiento" src="https://digitalek.com/wp-content/uploads/2024/09/unidad-de-almacenamiento.png" alt="Ejemplo de almacenamiento">               
+                
+                    <h4>Memoria Principal</h4>
+                    <p>Constituida por posiciones de almacenamiento direccionables donde se guarda la información. Se compone por:</p>
+                    <ul>
+                        <li><b>RAM (Random Access Memory):</b> Memoria volátil (su contenido se pierde al apagarse el equipo) y de capacidad limitada. Una mayor RAM permite ejecutar más aplicaciones simultáneamente y usar programas más sofisticados.</li>
+                        <li><b>ROM (Read Only Memory):</b> Memoria de solo lectura y no volátil (permanente). Contiene programas básicos de inicialización como el BIOS.</li>
+                    </ul>
+
+                    <img class="imagen-ram" src="https://i.blogs.es/5f1aa9/memoriaap/450_1000.jpg" alt="Ejemplo de ram">               
+                
+                    <h4>Almacenamiento Secundario</h4>
+                    <p>Dispositivos que ofrecen capacidad de almacenamiento adicional y a largo plazo (no volátil). Para que el CPU procese estos datos, primero deben ser copiados a la memoria principal.</p>
+                    <h4>Unidades de Entrada y Salida</h4>
+                    <p>Dispositivos periféricos que conectan la computadora con el mundo exterior, permitiendo la comunicación con los usuarios u otras computadoras.</p>
+                    <ul>
+                        <li><b>Unidades de Entrada:</b> Permiten introducir datos al sistema. Ejemplos: Teclado, mouse, scanner y tabletas digitalizadoras.</li>
+                        <li><b>Unidades de Salida:</b> Permiten proyectar o externalizar la información procesada. Ejemplos: Monitor o pantalla, tarjeta de video e impresoras.</li>
+                    </ul>
+                    <h4>El Entorno de Software y Conectividad</h4>
+                    <p>Clasificación de los componentes lógicos según su función dentro del sistema:</p>
+                    <ul>
+                        <li><b>Programas del Sistema:</b> Software básico proporcionado por el fabricante que maneja directamente el hardware y es indispensable para el funcionamiento de la máquina.</li>
+                        <li><b>Aplicaciones:</b> Herramientas que utilizan los usuarios para resolver tareas particulares. Se dividen en: uso general y uso específico.</li>
+                        <li><b>Firmware:</b> Bloque de instrucciones de bajo nivel grabado en una memoria de solo lectura (ROM, Flash) que controla los circuitos electrónicos. El BIOS es el ejemplo principal.</li>
+                        <li><b>Middleware:</b> Software intermedio que conecta diferentes aplicaciones o componentes para intercambiar datos, muy usado en aplicaciones distribuidas (como servidores web).</li>
+                        <li><b>Conectividad:</b> Capacidad de las PCs y dispositivos periféricos (celulares, robots, etc.) para conectarse entre sí de forma autónoma.</li>
+                    </ul>
+                    <h4>Cuantificación de Datos (Unidades de Medida)</h4>
+                    <table style="width: 100%; border-collapse: collapse; min-width: 400px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        <thead>
+                            <tr style="background-color: #123050; color: white; text-align: left;">
+                                <th style="padding: 12px 15px; border: 1px solid #ddd;">UNIDAD</th>
+                                <th style="padding: 12px 15px; border: 1px solid #ddd;">ABREVIATURA</th>
+                                <th style="padding: 12px 15px; border: 1px solid #ddd;">REPRESENTACIÓN / EQUIVALENCIA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="background-color: #f9f9f9;">
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; font-weight: bold;">1 BIT</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; text-align: center; color: #666;">-</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd;">Unidad mínima de información (0s y 1s).</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; font-weight: bold;">1 BYTE</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; text-align: center; color: #666;">-</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd;">Conjunto de 8 bits (equivale a un carácter).</td>
+                            </tr>
+                            <tr style="background-color: #f9f9f9;">
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; font-weight: bold;">1 KILOBYTE</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; font-weight: bold; color: #123050;">KB</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd;">1024 Bytes</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; font-weight: bold;">1 MEGABYTE</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; font-weight: bold; color: #123050;">MB</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd;">1024 Kilobytes</td>
+                            </tr>
+                            <tr style="background-color: #f9f9f9;">
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; font-weight: bold;">1 GIGABYTE</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; font-weight: bold; color: #123050;">GB</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd;">1024 Megabytes</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; font-weight: bold;">1 TERABYTE</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd; font-weight: bold; color: #123050;">TB</td>
+                                <td style="padding: 12px 15px; border: 1px solid #ddd;">1024 Gigabytes</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h4>Funcionamiento Detallado del CPU (Procesador)</h4>  
+                    <p>El procesador central actúa como el "corazón" del sistema y realiza dos tareas críticas:</p> 
+                    <ul>
+                        <li><b>Ejecución y Control:</b> Se encarga de procesar directamente las operaciones aritméticas (matemáticas) y lógicas (decisiones) sobre los datos.</li>
+                        <li><b>Coordinación Global:</b> Organiza y sincroniza el funcionamiento de todos los componentes conectados a la computadora.</li>
+                    </ul>
+                    <h4>Arquitectura por Tipo de Computadora</h4>  
+                    <p>El documento destaca una diferencia clave en cómo están construidos los procesadores según el tipo de equipo:</p>  
+                    <ul>
+                        <li><b>Mainframes y Minicomputadoras:</b> La Unidad Aritmético-Lógica, la Unidad de Control y los Registros se encuentran en circuitos separados o independientes.</li>
+                        <li><b>Microcomputadoras:</b> Estas tres secciones están integradas dentro de un solo chip o circuito integrado denominado microprocesador (por ejemplo, familias Intel Core i5 o i7).</li>
+                    </ul>
+                    <h4>Firmware</h4>
+                    <ul>
+                        <li><b>Definición:</b> Es un bloque de instrucciones de máquina de bajo nivel grabado en memorias de solo lectura (como ROM o Flash).</li>
+                        <li><b>Función:</b> Controla directamente los circuitos electrónicos de un dispositivo. El ejemplo principal es el programa BIOS, que activa la máquina desde el encendido y prepara el entorno para cargar el sistema operativo en la RAM.</li>
+                    </ul>
+                    <h4>Middleware</h4>
+                    <ul>
+                        <li><b>Definición:</b> Software que funciona como un puente o "traductor" entre diferentes aplicaciones o componentes de software para que puedan intercambiar datos entre sí.</li>
+                        <li><b>Uso Común:</b> Es fundamental en aplicaciones distribuidas, como servidores web, servidores de aplicaciones y sistemas de gestión de contenido. Surgió con fuerza en los años 80 para solucionar la conectividad entre sistemas antiguos (heredados) y aplicaciones nuevas.</li>
+                    </ul>
+                </div>
+
+                <div class="columna-paralela">
+                    <h3>Infografía</h3>
+                    <p style="font-size: 0.9rem; color: #64748b; line-height: 1.4;">Información complementaria:</p>
+                    <img class="infografia-paralela"
+                         src="https://raw.githubusercontent.com/jsaquilmero/Ejemplo/refs/heads/main/Infografia.jpg"
+                         alt="Infografía completa de la historia de la computadora"
+                         onerror="this.onerror=null; this.insertAdjacentHTML('afterend', '<p style=\'font-size:0.85rem;color:#ef4444;background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;padding:12px;margin-top:10px;\'>La imagen no pudo cargar porque el host de ImgBB bloquea solicitudes externas.<br><br>Solución: sube tu infografía a <a href=\'https://imgur.com\' target=\'_blank\' style=\'color:#0284c7;\'>imgur.com</a> y reemplaza el src con el enlace directo que te den (termina en .jpg o .png).</p>');">
+                </div>
+            </div>
+        </div>
+
+        <div id="modulo2" class="modulo">
+            <div class="contenedor-columnas">
+                <div class="columna-contenido">
+                    <h2>Módulo 2</h2>
+                    <h1 style="font-size:22px;">Fundamentos de Redes de Computadoras y Sistemas de Numeración</h1>
+                    <p style="font-size: 30px;"><b>Conectividad y Lenguaje Binario.</b></p>
+
+                    <h4 id="m2-tema1">Introducción a Redes de Computadoras</h4>
+                    <p><b>Definición de Red:</b> Es un conjunto de ordenadores interconectados entre sí mediante cables o medios inalámbricos con el objetivo de compartir recursos (archivos, impresoras, discos) y transferir datos ágilmente.</p>
+                    
+                    <p><b>Clasificación según Alcance Geográfico:</b></p>
+                    <ul>
+                        <li><b>PAN (Personal Area Network):</b> Redes de área personal. Abarcan unos pocos metros, suelen ser inalámbricas y de baja velocidad.</li>
+                        <li><b>LAN (Local Area Network):</b> Redes de área local. Conectan equipos en oficinas o edificios. Son privadas y los medios pertenecen a la empresa.</li>
+                        <li><b>MAN (Metropolitan Area Network):</b> Redes de área metropolitana. Interconectan varias LAN dentro de una misma ciudad o complejo industrial.</li>
+                        <li><b>WAN (Wide Area Network):</b> Redes de área extendida. Cubren zonas geográficas mundiales (países o continentes) usando satélites o líneas públicas. Ej: Internet.</li>
+                    </ul>
+
+                    <p><b>Modelos de Arquitectura Jerárquica:</b></p>
+                    <ul>
+                        <li><b>Cliente-Servidor:</b> Uno o varios servidores dedicados controlan la red y proveen los recursos y servicios a las estaciones cliente.</li>
+                        <li><b>Redes Punto a Punto (P2P):</b> Todos los ordenadores tienen el mismo estatus; actúan de manera simultánea como clientes y servidores.</li>
+                    </ul>
+
+                    <img class="imagen-redes" src="https://www.cloudflare.com/resources/images/slt3lc6tev37/78rJr5URxwDD9uyxKNpsiJ/d220f31e4b59c89290f04eed689ab5bb/what_is_LAN_diagram.png" alt="Esquema de Redes LAN">
+
+                    <p><b>Componentes de una Red LAN:</b></p>
+                    <ul>
+                        <li><b>Hardware Básico:</b> Estaciones de trabajo, tarjetas de interfaz de red (NIC), cableado (par trenzado, fibra óptica) y servidores dedicados.</li>
+                        <li><b>Dispositivos de Interconexión:</b> 
+                            <br>• <i>Hub:</i> Concentrador simple que replica las señales a todos los puertos.
+                            <br>• <i>Switch:</i> Conmutador inteligente que distribuye los paquetes de datos únicamente al equipo destino.
+                            <br>• <i>Router:</i> Encaminador que conecta redes independientes y gestiona el tráfico hacia el exterior (Internet).
+                        </li>
+                    </ul>
+
+                    <p><b>Topologías Físicas Comunes:</b></p>
+                    <ul>
+                        <li><b>Anillo:</b> Los equipos forman un círculo cerrado. Si una estación o el cable fallan, toda la red se interrumpe de forma general.</li>
+                        <li><b>Bus:</b> Los nodos se conectan a un único canal o cable central. La avería de un equipo individual no altera a los demás.</li>
+                        <li><b>Estrella:</b> Es el estándar actual. Todos los nodos se cablean de forma directa hacia un nodo central (Switch). Si falla un cable, solo se aísla ese equipo.</li>
+                    </ul>
+
+                    <h4 id="m2-tema2">Sistemas de Numeración Digital</h4>
+                    <p>En el hardware computacional se emplean sistemas de representación numérica de base posicional. La base determina la cantidad de símbolos diferentes de los que dispone el sistema para codificar datos.</p>
+                    
+                    <table class="tabla-sistemas">
+                        <thead>
+                            <tr>
+                                <th>Sistema</th>
+                                <th>Base</th>
+                                <th>Símbolos Disponibles</th>
+                                <th>Ejemplo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><b>Decimal</b></td>
+                                <td>Base 10</td>
+                                <td>0, 1, 2, 3, 4, 5, 6, 7, 8, 9</td>
+                                <td>159<sub>10</sub></td>
+                            </tr>
+                            <tr>
+                                <td><b>Binario</b></td>
+                                <td>Base 2</td>
+                                <td>0, 1 (Dígitos binarios o Bits)</td>
+                                <td>1011<sub>2</sub></td>
+                            </tr>
+                            <tr>
+                                <td><b>Octal</b></td>
+                                <td>Base 8</td>
+                                <td>0, 1, 2, 3, 4, 5, 6, 7</td>
+                                <td>237<sub>8</sub></td>
+                            </tr>
+                            <tr>
+                                <td><b>Hexadecimal</b></td>
+                                <td>Base 16</td>
+                                <td>0-9 y las letras A, B, C, D, E, F (donde A=10, F=15)</td>
+                                <td>1A3F<sub>16</sub></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p><b>Mecánica de Conversiones Numéricas:</b></p>
+                    <ul>
+                        <li><b>De Cualquier Base a Decimal:</b> Se multiplica cada dígito por la base original del sistema elevada a la potencia de su posición relativa (contando de derecha a izquierda desde 0) y se suman todos los resultados.
+                            <br><small><i>Ejemplo Binario:</i> 1011<sub>2</sub> = (1×2³) + (0×2²) + (1×2¹) + (1×2⁰) = 8 + 0 + 2 + 1 = 11<sub>10</sub></small>
+                        </li>
+                        <li><b>De Decimal a Cualquier Base:</b> Se divide el número decimal entero de forma sucesiva entre la base destino (2, 8 o 16). El equivalente final se lee en orden inverso tomando el último cociente seguido de los residuos obtenidos (de abajo hacia arriba).
+                            <br><small><i>Ejemplo Octal:</i> 159<sub>10</sub> ÷ 8 = Cociente 19 (Residuo 7) -> 19 ÷ 8 = Cociente 2 (Residuo 3). Resultado = 237<sub>8</sub></small>
+                        </li>
+                    </ul>
+                </div>
+                <div class="columna-paralela">
+                    <h3>Información complementaria</h3>
+                    <p style="font-size: 0.9rem; color: #64748b; line-height: 1.4;">Video de referencia para las Conversiones Numéricas:</p>
+                    <p><p>Para ver el video de referencia <a href="https://www.youtube.com/watch?v=hGZ7juB2aA8&list=PLCDYXrbSVBJEGt0rD6ZJq-XoaB_03TnYM" style="color: #2563eb; font-weight: 600; text-decoration: underline;">Youtube</a> </p></p>
+                    <div style="position: relative; width: 100%; padding-top: 56.25%; margin: 20px 0; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <iframe 
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"
+                            src="https://www.youtube.com/watch?v=hGZ7juB2aA8&list=PLCDYXrbSVBJEGt0rD6ZJq-XoaB_03TnYM" 
+                            title="Reproductor de Video de Soporte Técnico" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="modulo3" class="modulo">
+            <div class="contenedor-columnas">
+                <div class="columna-contenido">
+                    <h2>Módulo 3</h2>
+                    <h1>Desarrollo de Software y Creación de Sitios Web</h1>
+                    <p class="subtitulo-destacado">Conceptos esenciales de la arquitectura web y lenguaje HTML.</p>
+
+                    <h4>Definición y Tecnologías de la Web</h4>
+                    <p>La Web (World Wide Web) funciona como un sistema de gestión y transmisión de información distribuida a través de la infraestructura de Internet. Su funcionamiento base se sostiene sobre tres pilares tecnológicos desarrollados originalmente en 1990:</p>
+                    <ul>
+                        <li><b>HTML (HyperText Markup Language):</b> El lenguaje empleado para estructurar y dar formato al contenido de los documentos.</li>
+                        <li><b>URL (Uniform Resource Locator):</b> El sistema de direccionamiento único para identificar la ubicación de cada recurso en la red.</li>
+                        <li><b>HTTP (HyperText Transfer Protocol):</b> El protocolo o conjunto de reglas de comunicación que permite la transferencia de datos entre el cliente (navegador) y el servidor.</li>
+                    </ul>
+
+                    <img class="imagen-tecnologias" src="https://www.ingeniovirtual.com/wp-content/uploads/tecnologias-de-desarrollo-web.jpg">               
+                
+
+                    <h4>Evolución de la Web y Entornos de Ejecución</h4>
+                    <p>Las páginas web han evolucionado desde plataformas estáticas de solo lectura hacia entornos altamente dinámicos e interactivos (Web 2.0). El proceso técnico detrás del despliegue de un sitio web involucra dos componentes clave:</p>
+                    <ul>
+                        <li><b>El Navegador Web:</b> Es el software cliente (como Chrome, Firefox o Edge) encargado de interpretar el código HTML recibido y renderizarlo de forma gráfica para el usuario.</li>
+                        <li><b>El Servidor Web:</b> Un ordenador remoto optimizado que almacena de forma permanente los archivos del sitio y atiende las solicitudes de acceso web.</li>
+                    </ul>
+
+                     <img class="imagen-navegador" src="https://www.pixartprinting.it/blog/wp-content/uploads/2026/02/image-1-1024x682.png">               
+                
+
+                    <h4>Sintaxis y Estructura del Lenguaje HTML</h4>
+                    <p>HTML no es un lenguaje de programación, sino un lenguaje de marcas que utiliza etiquetas (tags) encerradas entre caracteres de menor y mayor que (&lt; &gt;). La estructura fundamental e indivisible de cualquier documento web se compone de:</p>
+                    <ul>
+                        <li><b>&lt;HTML&gt;:</b> Funciona como el contenedor raíz que envuelve la totalidad del documento web.</li>
+                        <li><b>&lt;HEAD&gt;:</b> Delimita la cabecera del documento. Su propósito principal es almacenar metadatos informativos, configuraciones globales, hojas de estilo CSS y la etiqueta &lt;TITLE&gt; para definir el título en la pestaña del navegador.</li>
+                        <li><b>&lt;BODY&gt;:</b> Define el cuerpo visible del sitio. Dentro de esta etiqueta reside toda la información, bloques de texto, tablas, imágenes, formularios y enlaces de hipertexto con los que interactúa el usuario.</li>
+                    </ul>
+
+                    <h4>Etiquetas Básicas de Contenido y Formato</h4>
+                    <p>Para construir la interfaz y jerarquizar la información en el cuerpo del sitio, se emplean bloques semánticos predefinidos:</p>
+                    <ul>
+                        <li><b>Formatos de Texto:</b> Etiquetas estructurales para títulos y encabezados jerárquicos, párrafos de lectura, y atributos de realce de texto (como negritas o cursivas).</li>
+                        <li><b>Enlaces e Hipervínculos:</b> Conexiones lógicas que permiten la navegación directa hacia recursos internos del mismo sitio o hacia servidores externos.</li>
+                        <li><b>Elementos de Interacción:</b> Estructuras avanzadas de diseño como formularios para capturar datos del usuario, tablas organizativas para la visualización de datos y marcos (frames) para la división del espacio visual.</li>
+                    </ul>
+                   
+                    <img class="imagen-html" src="https://www.apinem.com/wp-content/uploads/2024/03/estructura-html-body-basica.png">               
+                
+                </div>
+                <div class="columna-paralela">
+                    <h3>Información complementaria</h3>
+                    <p style="font-size: 0.9rem; color: #64748b; line-height: 1.4;">Video de referencia de las etiquetas básicas de HTML:</p>
+                    <p><p>Para ver el video de referencia <a href="https://www.youtube.com/watch?v=hLWyikC0EiA" style="color: #2563eb; font-weight: 600; text-decoration: underline;">Youtube</a> </p></p>
+                    <div style="position: relative; width: 100%; padding-top: 56.25%; margin: 20px 0; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <iframe 
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;"
+                            src="https://www.youtube.com/watch?v=hLWyikC0EiA" 
+                            title="Reproductor de Video de Soporte Técnico" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
